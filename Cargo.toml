@@ -19,7 +19,7 @@ all-features = true
 targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = [
+eframe = { version = "0.38", default-features = false, features = [
     "accesskit",     # Make egui compatible with screen readers. NOTE: adds a lot of dependencies.
     "system_fonts",
     "default_fonts", # Embed the default egui fonts.
@@ -33,16 +33,16 @@ eframe = { version = "0.37", default-features = false, features = [
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.154"
-egui_extras = { version = "0.37", features = [
+egui_extras = { version = "0.38", features = [
     "all_loaders",
     "serde",
     "syntect",
 ] }
 rfd = "0.18.0"
 poll-promise = { version = "0.3", features = ["web"] }
-egui_plot = { version = "0.38.0" }
+egui_plot = { version = "0.39.0" }
 image = "0.25.10"
-ehttp = { version = "0.7.3", features = ["json", "multipart", "native-async"] }
+ehttp = { version = "0.8.0", features = ["json", "multipart", "native-async"] }
 
 
 # native:
