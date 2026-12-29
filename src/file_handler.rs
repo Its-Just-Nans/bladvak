@@ -136,6 +136,9 @@ impl FileHandler {
         if self.files_queue.is_empty() {
             return;
         }
+        if self.file_upload.is_some() {
+            return;
+        }
         let file = self.files_queue.remove(0);
         #[cfg(not(target_arch = "wasm32"))]
         {
