@@ -160,6 +160,7 @@ impl FileHandler {
                 }
             }));
         }
+        ctx.request_repaint();
     }
 
     /// Handle the files
@@ -187,6 +188,7 @@ impl FileHandler {
                 }
                 FileState::Ready(data) => {
                     log::info!("File uploaded successfully");
+                    ctx.request_repaint();
                     self.reset();
                     return Ok(Some(data));
                 }
