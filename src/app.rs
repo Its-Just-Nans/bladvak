@@ -37,7 +37,7 @@ pub trait BladvakApp<'a>: Sized {
         #[allow(unused)] panel_list: &mut [Box<dyn BladvakPanel<App = Self>>],
     ) {
         crate::utils::central_ui(ui, |ui| {
-            ui.heading("Welcome to baldvak");
+            ui.heading("Welcome to bladvak");
             ui.label("Use the BladvakApp trait to override function and customize the app");
         });
     }
