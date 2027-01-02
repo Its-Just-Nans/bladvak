@@ -124,6 +124,7 @@ pub trait BladvakApp<'a>: Sized {
         cc: &CreationContext<'_>,
         args: &[String],
         error_manager: &mut ErrorManager,
+        file_handler: &mut FileHandler,
     ) -> Result<Self, AppError>;
 
     /// Called when saving the app state
@@ -266,11 +267,17 @@ where
             (M::default(), None)
         };
         let mut error_manager = ErrorManager::default();
-        let (app, creation_error) =
-            match M::try_new_with_args(saved_state_app, cc, vec_args, &mut error_manager) {
-                Ok(app) => (app, None),
-                Err(err) => (M::default(), Some(err)),
-            };
+        let mut file_handler = FileHandler::default();
+        let (app, creation_error) = match M::try_new_with_args(
+            saved_state_app,
+            cc,
+            vec_args,
+            &mut error_manager,
+            &mut file_handler,
+        ) {
+            Ok(app) => (app, None),
+            Err(err) => (M::default(), Some(err)),
+        };
         let mut panel_list = app.panel_list();
         let bladvak_internal = if let Some(saved_state) = saved_internal {
             let hashet_saved = saved_state
@@ -317,7 +324,7 @@ where
             internal: bladvak_internal,
             ignore_saved_state: false,
             error_manager,
-            file_handler: FileHandler::default(),
+            file_handler,
             receiver: Some(receiver),
             panel_list,
         }

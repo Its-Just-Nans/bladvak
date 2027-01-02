@@ -30,11 +30,11 @@ impl Debug for File {
 pub struct FileHandler {
     /// Dropped files handler
     #[serde(skip)]
-    pub files_queue: Vec<FileType>,
+    files_queue: Vec<FileType>,
 
     /// File upload handling
     #[serde(skip)]
-    pub file_upload: Option<Promise<Result<FileState, AppError>>>,
+    file_upload: Option<Promise<Result<FileState, AppError>>>,
 
     /// From URL settings
     from_url: Option<(String, Method, String, bool)>,
@@ -89,6 +89,11 @@ impl Debug for FileHandler {
 }
 
 impl FileHandler {
+    /// Add a file to queue
+    pub fn queue_file(&mut self, file: FileType) {
+        self.files_queue.push(file);
+    }
+
     /// Handle the file
     #[cfg(target_arch = "wasm32")]
     pub fn handle_file_open(&mut self) {
@@ -114,7 +119,7 @@ impl FileHandler {
         self.file_upload = Some(Promise::spawn_thread("slow", move || {
             if let Some(path_buf) = rfd::FileDialog::new().pick_file() {
                 // read file as string
-                return load_from_path(path_buf);
+                return load_from_path(&path_buf);
             }
             // no file selected
             Ok(FileState::NotSelected)
@@ -145,7 +150,7 @@ impl FileHandler {
             self.file_upload = Some(Promise::spawn_thread("slow", move || match file {
                 FileType::Dropped(dropped_file) => load_from_dropped_file(&dropped_file),
                 FileType::Url(req) => load_from_url(&req),
-                FileType::Path(path) => load_from_path(path),
+                FileType::Path(path) => load_from_path(&path),
             }));
         }
         #[cfg(target_arch = "wasm32")]
@@ -384,20 +389,30 @@ async fn load_from_url_async(req: Request) -> Result<FileState, AppError> {
 
 /// Load from path
 #[cfg(not(target_arch = "wasm32"))]
-fn load_from_path(path_buf: PathBuf) -> Result<FileState, AppError> {
-    if let Some(path) = path_buf.to_str() {
-        let buf = std::fs::read(path);
-        let buf = match buf {
-            Ok(v) => v,
-            Err(e) => {
-                log::warn!("{e:?}");
-                return Err(AppError::new(e.to_string()));
-            }
-        };
-        return Ok(FileState::Ready(File {
-            data: buf,
-            path: path_buf,
-        }));
-    }
-    Err(AppError::new("Invalid file path".to_string()))
+fn load_from_path(path_buf: &PathBuf) -> Result<FileState, AppError> {
+    use std::fs;
+    let absolute_path = match fs::canonicalize(path_buf) {
+        Ok(path) => path,
+        Err(e) => {
+            return Err(AppError::new(format!(
+                "Unable to access path '{}': {e}",
+                path_buf.display()
+            )));
+        }
+    };
+    let buf = std::fs::read(&absolute_path);
+    let buf = match buf {
+        Ok(v) => v,
+        Err(e) => {
+            log::warn!("{e:?}");
+            return Err(AppError::new(format!(
+                "Unable to read file '{}': {e}",
+                absolute_path.display()
+            )));
+        }
+    };
+    Ok(FileState::Ready(File {
+        data: buf,
+        path: absolute_path,
+    }))
 }
